@@ -1,23 +1,25 @@
 # SW-ADP severity service
 
-Computes a client's severity (1 - normalised Shannon entropy of its attack-type mix) and
-returns whether it should add differential-privacy noise (severity > tau).
-Deployed as an AWS Lambda function in the AWS Academy Learner Lab (us-east-1, role LabRole).
+Computes a client's severity (1 - normalised Shannon entropy of its attack-type mix) and returns whether it should add differential-privacy noise (severity > tau). Deployed as AWS Lambda functions in the AWS Academy Learner Lab (us-east-1, role LabRole). Demos run locally in VS Code and call the deployed functions with boto3.
 
 ## Files
 
-- `lambda_function.py` - the Lambda handler (paste into the function and Deploy)
-- `test_severity.py` - two unit tests (`python3 test_severity.py`)
-- `demo_client.py` - calls the deployed function for 15 simulated plants
-- `screenshots/` - console test results and the demo output
+- `lambda_function.py` - severity service (Lambda `swadp-severity-service`)
+- `edge_function.py` - edge aggregation (Lambda `swadp-edge`)
+- `cloud_function.py` - cloud aggregation (Lambda `swadp-cloud`)
+- `test_severity.py` - unit tests (`python3 test_severity.py`)
+- `demo_client.py` - calls the severity function for 15 simulated plants
+- `three_tier.py` - real-data demo: client -> edge -> cloud, using `clients_seed0.json` (real attack counts) and `raw_updates_seed0.npy` (real CNN updates), both exported from the notebook
+- `three_tier_demo.py`, `three_tier_output.txt` - earlier version with simulated inputs
+- `three_tier_actual_output.txt`, `demo_output.txt` - saved output of the demos
+- `screenshots/` - console test results and demo output (account details masked)
 
 ## Run
 
-1. Create a Lambda function `swadp-severity-service` (Python 3.12, existing role LabRole), paste `lambda_function.py`, Deploy.
-2. Test event: `{"counts": {"ransomware": 900, "dos": 60, "normal": 40}, "tau": 0.6}` -> severity 0.8551, add_noise true.
-3. In Cloud9: `pip install boto3 numpy` then `python3 demo_client.py`.
-
-The clients in the demo are simulated. The federated-learning experiments are in a separate script.
+1. Create the three Lambda functions (Python 3.12, existing role LabRole), paste each file, and Deploy.
+2. Test event for the severity function: `{"counts": {"ransomware": 900, "dos": 60, "normal": 40}, "tau": 0.6}` gives severity 0.8551, add_noise true.
+3. Locally: `pip install boto3 numpy`, put the lab credentials in `~/.aws/credentials` (never in this repository), then run `python3 three_tier.py`.
+4. Credentials expire with the lab session, so a new session and new credentials are needed to re-run.
 
 ## Thesis experiments (SW-ADP, Edge-IIoTset)
 
