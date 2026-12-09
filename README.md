@@ -16,7 +16,7 @@ Computes a client's severity (1 - normalised Shannon entropy of its attack-type 
 
 ## Run
 
-1. Create the three Lambda functions (Python 3.12, existing role LabRole), paste each file, and Deploy.
+1. Create the three Lambda functions (Python 3.15, existing role LabRole), paste each file, and Deploy.
 2. Test event for the severity function: `{"counts": {"ransomware": 900, "dos": 60, "normal": 40}, "tau": 0.6}` gives severity 0.8551, add_noise true.
 3. Locally: `pip install boto3 numpy`, put the lab credentials in `~/.aws/credentials` (never in this repository), then run `python3 three_tier.py`.
 4. Credentials expire with the lab session, so a new session and new credentials are needed to re-run.
